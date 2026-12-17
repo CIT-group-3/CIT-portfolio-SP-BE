@@ -173,6 +173,12 @@ http://localhost:3030/api-docs
 
 It provides interactive documentation for inspecting and testing the documented endpoints, including their request and response schemas.
 
+## Shared DTO types
+
+Every JSON response and request body has a TypeScript type in `src/dto/api.ts`. The routes check their responses against these types (`satisfies`), so changing a response without updating its type fails the build.
+
+The frontend ([CIT-portfolio-SP-FE](https://github.com/CIT-group-3/CIT-portfolio-SP-FE)) copies this file unchanged with `npm run sync:dto`. The file therefore contains types only and has no imports. After changing it, merge to `main` and run the sync in the frontend; its build then shows anything the change breaks there.
+
 ## Authentication
 
 Authentication uses JSON Web Tokens (JWT) signed with HS256.
@@ -270,6 +276,7 @@ src/
 ├── auth/          # Password hashing and JWT handling
 ├── data/          # PostgreSQL data-access modules
 ├── docs/          # OpenAPI documentation
+├── dto/           # Shared API types (also used by the frontend)
 ├── middleware/    # Authentication and error handling
 ├── routes/        # Express API routes
 ├── app.ts         # Express application configuration
@@ -284,3 +291,5 @@ test/              # API integration tests and data-access tests
 ## Related project
 
 [Subproject 1 – Database](https://github.com/CIT-group-3/CIT-portfolio-SP-DB)
+
+[Subproject 3 – Frontend](https://github.com/CIT-group-3/CIT-portfolio-SP-FE)

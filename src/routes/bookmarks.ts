@@ -10,6 +10,13 @@ import {
 import { requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { createPagination, parsePagination } from "./paging.js";
+import type {
+  Page,
+  PersonBookmarkCreatedDto,
+  PersonBookmarkDto,
+  TitleBookmarkCreatedDto,
+  TitleBookmarkDto,
+} from "../dto/api.js";
 
 export const bookmarksRouter = Router();
 
@@ -74,7 +81,7 @@ bookmarksRouter.get("/media", async (req, res, next) => {
     const result = await findTitleBookmarks(req.user!.userId, page, pageSize);
 
     return res.status(200).json({
-      items: result.rows.map((bookmark) => ({
+      items: result.rows.map((bookmark): TitleBookmarkDto => ({
         uri: titleBookmarkUri(bookmark.media_id),
         title: {
           uri: `/titles/${encodeURIComponent(bookmark.media_id)}`,
@@ -89,7 +96,7 @@ bookmarksRouter.get("/media", async (req, res, next) => {
         result.totalItems,
         (number) => `/users/me/bookmarks/media?page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<TitleBookmarkDto>);
   } catch (error) {
     next(error);
   }
@@ -112,7 +119,10 @@ bookmarksRouter.post("/media", async (req, res, next) => {
     return res
       .status(201)
       .location(uri)
-      .json({ uri, title: { uri: `/titles/${encodeURIComponent(mediaId)}` } });
+      .json({
+        uri,
+        title: { uri: `/titles/${encodeURIComponent(mediaId)}` },
+      } satisfies TitleBookmarkCreatedDto);
   } catch (error) {
     next(error);
   }
@@ -142,7 +152,7 @@ bookmarksRouter.get("/people", async (req, res, next) => {
     const result = await findPersonBookmarks(req.user!.userId, page, pageSize);
 
     return res.status(200).json({
-      items: result.rows.map((bookmark) => ({
+      items: result.rows.map((bookmark): PersonBookmarkDto => ({
         uri: personBookmarkUri(bookmark.person_id),
         person: {
           uri: `/people/${encodeURIComponent(bookmark.person_id)}`,
@@ -156,7 +166,7 @@ bookmarksRouter.get("/people", async (req, res, next) => {
         result.totalItems,
         (number) => `/users/me/bookmarks/people?page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<PersonBookmarkDto>);
   } catch (error) {
     next(error);
   }
@@ -179,7 +189,10 @@ bookmarksRouter.post("/people", async (req, res, next) => {
     return res
       .status(201)
       .location(uri)
-      .json({ uri, person: { uri: `/people/${encodeURIComponent(personId)}` } });
+      .json({
+        uri,
+        person: { uri: `/people/${encodeURIComponent(personId)}` },
+      } satisfies PersonBookmarkCreatedDto);
   } catch (error) {
     next(error);
   }

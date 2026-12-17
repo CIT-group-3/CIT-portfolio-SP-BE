@@ -15,6 +15,7 @@ import {
   validateUsernameUpdate,
 } from "../validation.js";
 import { requireAuth } from "../middleware/auth.js";
+import type { UserDto } from "../dto/api.js";
 
 export const usersRouter = Router();
 
@@ -45,7 +46,7 @@ usersRouter.post("/", async (req, res, next) => {
         .json({
           uri: "/users/me",
           username: user.username,
-        });
+        } satisfies UserDto);
     } catch (error) {
       if (
         typeof error === "object" &&
@@ -79,7 +80,7 @@ usersRouter.get("/me", requireAuth, async (req, res, next) => {
       return res.status(200).json({
         uri: "/users/me",
         username: user.username,
-      });
+      } satisfies UserDto);
     } catch (error) {
       next(error);
     }
@@ -113,7 +114,7 @@ usersRouter.patch("/me", requireAuth, async (req, res, next) => {
       return res.status(200).json({
         uri: "/users/me",
         username: user.username,
-      });
+      } satisfies UserDto);
     } catch (error) {
       if (
         typeof error === "object" &&

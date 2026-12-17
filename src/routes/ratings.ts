@@ -11,6 +11,7 @@ import {
 import { requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { createPagination, parsePagination } from "./paging.js";
+import type { Page, RatingCreatedDto, RatingDto } from "../dto/api.js";
 
 export const ratingsRouter = Router();
 
@@ -65,7 +66,7 @@ function ratingUri(mediaId: string): string {
 }
 
 // Maps a rating row to its JSON representation.
-function toRatingDto(row: UserRating) {
+function toRatingDto(row: UserRating): RatingDto {
   return {
     uri: ratingUri(row.media_id),
     title: {
@@ -104,7 +105,7 @@ ratingsRouter.get("/", async (req, res, next) => {
         result.totalItems,
         (number) => `/users/me/ratings?page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<RatingDto>);
   } catch (error) {
     next(error);
   }
@@ -130,7 +131,7 @@ ratingsRouter.post("/", async (req, res, next) => {
       title: { uri: `/titles/${encodeURIComponent(mediaId)}` },
       rating,
       averageRating,
-    });
+    } satisfies RatingCreatedDto);
   } catch (error) {
     try {
       handleDbError(error);

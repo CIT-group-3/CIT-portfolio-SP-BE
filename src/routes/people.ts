@@ -11,6 +11,15 @@ import {
 import { requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { createPagination, parsePagination } from "./paging.js";
+import type {
+  CoPlayerDto,
+  KnownForTitleDto,
+  Page,
+  PersonDetailsDto,
+  PersonDto,
+  PersonSearchResultDto,
+  PersonWordDto,
+} from "../dto/api.js";
 
 export const peopleRouter = Router();
 
@@ -34,7 +43,7 @@ peopleRouter.get("/", async (req, res, next) => {
     const result = await findPeople(page, pageSize);
 
     return res.json({
-      items: result.rows.map((person) => ({
+      items: result.rows.map((person): PersonDto => ({
         uri: `/people/${encodeURIComponent(person.id)}`,
         name: person.name,
         birthYear: person.birth_year,
@@ -46,7 +55,7 @@ peopleRouter.get("/", async (req, res, next) => {
         result.totalItems,
         (number) => `/people?page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<PersonDto>);
   } catch (error) {
     next(error);
   }
@@ -95,7 +104,7 @@ peopleRouter.get("/search", requireAuth, async (req, res, next) => {
     );
 
     return res.json({
-      items: result.items.map((person) => ({
+      items: result.items.map((person): PersonSearchResultDto => ({
         uri: `/people/${encodeURIComponent(person.person_id)}`,
         name: person.name,
       })),
@@ -106,7 +115,7 @@ peopleRouter.get("/search", requireAuth, async (req, res, next) => {
         (number) =>
           `/people/search?q=${encodeURIComponent(search)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<PersonSearchResultDto>);
   } catch (error) {
     next(error);
   }
@@ -148,7 +157,7 @@ peopleRouter.get("/coplayers", async (req, res, next) => {
     const result = await findCoPlayers(actorName, page, pageSize);
 
     return res.json({
-      items: result.rows.map((actor) => ({
+      items: result.rows.map((actor): CoPlayerDto => ({
         uri: `/people/${encodeURIComponent(actor.nconst)}`,
         name: actor.primaryname,
         frequency: actor.frequency,
@@ -160,7 +169,7 @@ peopleRouter.get("/coplayers", async (req, res, next) => {
         (number) =>
           `/people/coplayers?name=${encodeURIComponent(actorName)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<CoPlayerDto>);
   } catch (error) {
     // The SP1 function uses PostgreSQL error P0001 for missing
     // actors and ambiguous actor names.
@@ -232,7 +241,7 @@ peopleRouter.get("/words", async (req, res, next) => {
     const result = await findPersonWords(personName, page, pageSize);
 
     return res.json({
-      items: result.rows.map((row) => ({
+      items: result.rows.map((row): PersonWordDto => ({
         word: row.word,
         frequency: row.frequency,
       })),
@@ -243,7 +252,7 @@ peopleRouter.get("/words", async (req, res, next) => {
         (number) =>
           `/people/words?name=${encodeURIComponent(personName)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<PersonWordDto>);
   } catch (error) {
     next(error);
   }
@@ -275,12 +284,12 @@ peopleRouter.get("/:id", async (req, res, next) => {
       name: person.name,
       birthYear: person.birth_year,
       deathYear: person.death_year,
-      knownFor: knownFor.map((title) => ({
+      knownFor: knownFor.map((title): KnownForTitleDto => ({
         uri: `/titles/${encodeURIComponent(title.id)}`,
         title: title.title,
         type: title.media_type,
       })),
-    });
+    } satisfies PersonDetailsDto);
   } catch (error) {
     next(error);
   }

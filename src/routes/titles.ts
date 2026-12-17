@@ -15,6 +15,12 @@ import {
   toTitlesListDto,
 } from "./dto.js";
 import { createPagination, parsePagination } from "./paging.js";
+import type {
+  Page,
+  PopularActorDto,
+  SimilarTitleDto,
+  TitleSearchResultDto,
+} from "../dto/api.js";
 
 export const titlesRouter = Router();
 
@@ -99,7 +105,7 @@ titlesRouter.get("/search", requireAuth, async (req, res, next) => {
     );
 
     return res.json({
-      items: result.items.map((title) => ({
+      items: result.items.map((title): TitleSearchResultDto => ({
         uri: `/titles/${encodeURIComponent(title.media_id)}`,
         title: title.title,
       })),
@@ -110,7 +116,7 @@ titlesRouter.get("/search", requireAuth, async (req, res, next) => {
         (number) =>
           `/titles/search?q=${encodeURIComponent(search)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<TitleSearchResultDto>);
   } catch (error) {
     next(error);
   }
@@ -208,7 +214,7 @@ titlesRouter.get(
       }
 
       return res.json({
-        items: result.items.map((title) => ({
+        items: result.items.map((title): TitleSearchResultDto => ({
           uri: `/titles/${encodeURIComponent(title.media_id)}`,
           title: title.title,
         })),
@@ -219,7 +225,7 @@ titlesRouter.get(
           (number) =>
             `/titles/structured-search?${filterQuery.toString()}&page=${number}&pageSize=${pageSize}`,
         ),
-      });
+      } satisfies Page<TitleSearchResultDto>);
     } catch (error) {
       next(error);
     }
@@ -266,7 +272,7 @@ titlesRouter.get("/popular-actors", async (req, res, next) => {
     );
 
     return res.json({
-      items: result.items.map((actor) => ({
+      items: result.items.map((actor): PopularActorDto => ({
         uri: `/people/${encodeURIComponent(actor.person_id)}`,
         name: actor.name,
         rating: actor.rating,
@@ -279,7 +285,7 @@ titlesRouter.get("/popular-actors", async (req, res, next) => {
         (number) =>
           `/titles/popular-actors?title=${encodeURIComponent(searchTitle)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<PopularActorDto>);
   } catch (error) {
     next(error);
   }
@@ -316,7 +322,7 @@ titlesRouter.get("/similar", async (req, res, next) => {
     const result = await findSimilarMovies(movieTitle, page, pageSize);
 
     return res.json({
-      items: result.rows.map((movie) => ({
+      items: result.rows.map((movie): SimilarTitleDto => ({
         uri: `/titles/${encodeURIComponent(movie.media_id)}`,
         title: movie.title,
         similarity: movie.similarity,
@@ -328,7 +334,7 @@ titlesRouter.get("/similar", async (req, res, next) => {
         (number) =>
           `/titles/similar?title=${encodeURIComponent(movieTitle)}&page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<SimilarTitleDto>);
   } catch (error) {
     if (
       typeof error === "object" &&
