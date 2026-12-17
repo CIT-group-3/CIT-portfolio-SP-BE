@@ -3,14 +3,14 @@ import type {
     ErrorRequestHandler,
     RequestHandler,
   } from "express";
-  import type { ErrorResponse } from "../dto/api.js";
+  import type { ErrorResponse, ValidationIssue } from "../dto/api.js";
   
   export class ApiError extends Error {
     constructor(
       public readonly status: number,
       public readonly code: string,
       message: string,
-      public readonly details?: unknown,
+      public readonly details?: ValidationIssue[],
     ) {
       super(message);
       this.name = "ApiError";
