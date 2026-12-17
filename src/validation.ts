@@ -1,13 +1,15 @@
 
-export interface RegistrationInput {
-    username: string;
-    password: string;
-  }
+import type {
+  PasswordChangeRequest,
+  RegistrationRequest,
+  UsernameUpdateRequest,
+  ValidationIssue,
+} from "./dto/api.js";
 
-  export interface ValidationIssue {
-    field: string;
-    message: string;
-  }
+export type { ValidationIssue };
+
+// Validated request bodies have the same shape as the shared request DTOs.
+export type RegistrationInput = RegistrationRequest;
 
   export function validateRegistration(
     body: unknown,
@@ -141,13 +143,10 @@ export interface RegistrationInput {
     };
   }
 
-  export interface PasswordChangeInput {
-    currentPassword: string;
-    newPassword: string;
-  }
+  export type PasswordChangeInput = PasswordChangeRequest;
 
   export function validateUsernameUpdate(body: unknown): {
-    data?: { username: string };
+    data?: UsernameUpdateRequest;
     issues: ValidationIssue[];
   } {
     if (typeof body !== "object" || body === null || Array.isArray(body)) {

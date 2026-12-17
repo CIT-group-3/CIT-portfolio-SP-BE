@@ -1,3 +1,5 @@
+import type { Pagination } from "../dto/api.js";
+
 export interface PaginationParams {
     page: number;
     pageSize: number;
@@ -55,7 +57,7 @@ export function createPagination(
   pageSize: number,
   totalItems: number,
   pageUri: (pageNumber: number) => string,
-) {
+): Pagination {
   const totalPages = Math.ceil(totalItems / pageSize);
   const validPage = page <= totalPages;
 

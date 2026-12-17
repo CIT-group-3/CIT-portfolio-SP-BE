@@ -1,6 +1,7 @@
 import type { MediaRow } from "../data/titles.js";
+import type { Page, TitleDto } from "../dto/api.js";
 
-export function toTitleDto(row: MediaRow) {
+export function toTitleDto(row: MediaRow): TitleDto {
   return {
     uri: `/titles/${encodeURIComponent(row.id)}`,
     type: row.media_type,
@@ -18,7 +19,7 @@ export function toTitlesListDto(
   page: number,
   pageSize: number,
   totalItems: number,
-) {
+): Page<TitleDto> {
   const totalPages = Math.ceil(totalItems / pageSize);
 
   const pageUri = (pageNumber: number) =>

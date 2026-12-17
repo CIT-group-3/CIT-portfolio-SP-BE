@@ -9,6 +9,7 @@ import {
 import { requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { createPagination, parsePagination } from "./paging.js";
+import type { Page, SearchHistoryEntryDto } from "../dto/api.js";
 
 export const searchHistoryRouter = Router();
 
@@ -25,7 +26,7 @@ function checkSearchId(value: unknown): number {
 }
 
 // Maps a search_log row to its JSON representation.
-function toSearchHistoryDto(row: SearchHistoryRow) {
+function toSearchHistoryDto(row: SearchHistoryRow): SearchHistoryEntryDto {
   return {
     uri: `/users/me/search-history/${row.id}`,
     query: row.search_query,
@@ -59,7 +60,7 @@ searchHistoryRouter.get("/", async (req, res, next) => {
         (number) =>
           `/users/me/search-history?page=${number}&pageSize=${pageSize}`,
       ),
-    });
+    } satisfies Page<SearchHistoryEntryDto>);
   } catch (error) {
     next(error);
   }

@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import { openApiSpec } from "./docs/openapi.js";
+import type { ApiInfoDto } from "./dto/api.js";
 import { titlesRouter } from "./routes/titles.js";
 import { usersRouter } from "./routes/users.js";
 import { peopleRouter } from "./routes/people.js";
@@ -33,7 +34,7 @@ app.get("/", (_req, res) => {
   res.json({
     message: "CIT Portfolio Group-3 Backend API",
     documentation: "/api-docs",
-  });
+  } satisfies ApiInfoDto);
 });
 
 // Cookie parsing must run before authentication middleware.

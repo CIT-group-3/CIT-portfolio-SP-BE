@@ -6,6 +6,7 @@ import { signToken } from "../auth/token.js";
 import { findUserByUsername } from "../data/users.js";
 import { ApiError } from "../middleware/errors.js";
 import { validateLogin } from "../validation.js";
+import type { LogoutResponse, UserDto } from "../dto/api.js";
 
 export const authRouter = Router();
 
@@ -47,7 +48,7 @@ authRouter.post("/login", async (req, res, next) => {
     return res.status(200).json({
       uri: "/users/me",
       username: user.username,
-    });
+    } satisfies UserDto);
   } catch (error) {
     next(error);
   }
@@ -64,5 +65,5 @@ authRouter.post("/logout", (_req, res) => {
 
     return res.status(200).json({
       message: "Logged out successfully",
-    });
+    } satisfies LogoutResponse);
   });

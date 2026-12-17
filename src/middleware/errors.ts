@@ -3,6 +3,7 @@ import type {
     ErrorRequestHandler,
     RequestHandler,
   } from "express";
+  import type { ErrorResponse } from "../dto/api.js";
   
   export class ApiError extends Error {
     constructor(
@@ -24,7 +25,7 @@ import type {
         code: "NOT_FOUND",
         message: "Resource not found",
       },
-    });
+    } satisfies ErrorResponse);
   };
   
   // Handles errors passed through next(error).
@@ -48,7 +49,7 @@ import type {
             ? {}
             : { details: error.details }),
         },
-      });
+      } satisfies ErrorResponse);
     }
   
     // express.json rejects a body that is not valid JSON.
@@ -59,7 +60,7 @@ import type {
           code: "VALIDATION_ERROR",
           message: "Request body must be valid JSON",
         },
-      });
+      } satisfies ErrorResponse);
     }
   
     // Log the actual error on the server, never expose its details to clients.
@@ -71,6 +72,6 @@ import type {
         code: "INTERNAL_SERVER_ERROR",
         message: "An unexpected error occurred",
       },
-    });
+    } satisfies ErrorResponse);
   };
   
