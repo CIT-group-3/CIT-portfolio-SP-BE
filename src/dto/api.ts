@@ -1,6 +1,6 @@
 // Shared API contract between the backend (SP-BE) and the frontend (SP-FE).
 // The routes use these types for every JSON response, and the frontend
-// copies this file unchanged with `npm run sync:dto`.
+// keeps an unchanged copy of this file in src/types/api.ts.
 // Keep it types only and without imports so it compiles in both projects.
 
 // ---------- Common ----------

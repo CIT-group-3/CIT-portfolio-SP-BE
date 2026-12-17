@@ -177,7 +177,7 @@ It provides interactive documentation for inspecting and testing the documented 
 
 Every JSON response and request body has a TypeScript type in `src/dto/api.ts`. The routes check their responses against these types (`satisfies`), so changing a response without updating its type fails the build.
 
-The frontend ([CIT-portfolio-SP-FE](https://github.com/CIT-group-3/CIT-portfolio-SP-FE)) copies this file unchanged with `npm run sync:dto`. The file therefore contains types only and has no imports. After changing it, merge to `main` and run the sync in the frontend; its build then shows anything the change breaks there.
+The frontend ([CIT-portfolio-SP-FE](https://github.com/CIT-group-3/CIT-portfolio-SP-FE)) keeps an unchanged copy of this file in `src/types/api.ts`. The file therefore contains types only and has no imports. After changing it, merge to `main` and copy it into the frontend again; the frontend build then shows anything the change breaks there.
 
 ## Authentication
 
