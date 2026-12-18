@@ -91,7 +91,7 @@ export async function findPersonKnownFor(
 // Search people using the existing SP1 database function.
 // The function also records the search in the user's history.
 export async function searchPeople(
-  userId: number,
+  userId: number | null,
   search: string,
   page: number,
   pageSize: number,

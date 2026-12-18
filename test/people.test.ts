@@ -112,11 +112,12 @@ describe("GET /people/:id", () => {
 });
 
 describe("GET /people/search", () => {
-  it("requires authentication", async () => {
+  it("searches without logging in", async () => {
     const response = await request(app)
-      .get("/people/search?q=Tom");
+      .get(`/people/search?q=${encodeURIComponent(personName)}`);
 
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(200);
+    expect(response.body.items.length).toBeGreaterThan(0);
   });
 
   it("searches people using the authenticated user's account", async () => {

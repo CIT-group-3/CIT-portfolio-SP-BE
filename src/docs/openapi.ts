@@ -373,8 +373,8 @@ export const openApiSpec = {
         tags: ["Titles"],
         summary: "Search media titles",
         description:
-          "Searches media titles and plots using the SP1 string_search function. The search is recorded in the authenticated user's search history.",
-        security: [{ cookieAuth: [] }],
+          "Searches media titles and plots using the SP1 string_search function. Login is optional; a logged-in user's search is recorded in their search history.",
+        security: [{}, { cookieAuth: [] }],
         parameters: [
           {
             name: "q",
@@ -424,14 +424,6 @@ export const openApiSpec = {
           },
           "400": {
             description: "Invalid search or pagination parameters",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/Error" },
-              },
-            },
-          },
-          "401": {
-            description: "Authentication required",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/Error" },
@@ -722,8 +714,8 @@ export const openApiSpec = {
         tags: ["People"],
         summary: "Search people by name",
         description:
-          "Searches people using the existing database search function and records the search in the authenticated user's history.",
-        security: [{ cookieAuth: [] }],
+          "Searches people using the existing database search function. Login is optional; a logged-in user's search is recorded in their history.",
+        security: [{}, { cookieAuth: [] }],
         parameters: [
           {
             name: "q",
@@ -755,7 +747,6 @@ export const openApiSpec = {
             },
           },
           "400": { description: "Invalid search or pagination parameters" },
-          "401": { description: "Authentication required or invalid token" },
         },
       },
     },

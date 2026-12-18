@@ -10,7 +10,7 @@ import {
   searchStructuredTitles,
   findPopularActors,
 } from "../data/titles.js";
-import { requireAuth } from "../middleware/auth.js";
+import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import {
   toTitleDto,
@@ -66,8 +66,8 @@ titlesRouter.get("/", async (req, res, next) => {
 });
 
 // GET /titles/search?q=matrix&page=1&pageSize=20
-// Login is required because searches are recorded in user history.
-titlesRouter.get("/search", requireAuth, async (req, res, next) => {
+// Anyone can search; a logged-in user's searches are recorded in their history.
+titlesRouter.get("/search", optionalAuth, async (req, res, next) => {
   try {
     const searchValue = req.query.q;
 
@@ -101,7 +101,7 @@ titlesRouter.get("/search", requireAuth, async (req, res, next) => {
     const { page, pageSize } = pagination;
 
     const result = await searchTitles(
-      req.user!.userId,
+      req.user?.userId ?? null,
       search,
       page,
       pageSize,
