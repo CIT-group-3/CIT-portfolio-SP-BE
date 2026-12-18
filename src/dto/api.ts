@@ -67,10 +67,14 @@ export interface TitleDetailsDto extends TitleDto {
   ratings: TitleRatingDto[];
 }
 
-// Item in /titles/search and /titles/structured-search.
-export interface TitleSearchResultDto {
+// Short form of a title for lists, e.g. /titles/search and
+// /titles/structured-search. `rating` is the IMDb average.
+export interface TitleSummaryDto {
   uri: string;
   title: string;
+  releaseYear: number | null;
+  poster: string | null;
+  rating: number | null;
 }
 
 export interface PopularActorDto {

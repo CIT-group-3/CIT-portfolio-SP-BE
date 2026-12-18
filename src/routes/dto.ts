@@ -1,5 +1,5 @@
-import type { MediaRow } from "../data/titles.js";
-import type { Page, TitleDto } from "../dto/api.js";
+import type { MediaRow, TitleSummaryRow } from "../data/titles.js";
+import type { Page, TitleDto, TitleSummaryDto } from "../dto/api.js";
 
 export function toTitleDto(row: MediaRow): TitleDto {
   return {
@@ -11,6 +11,16 @@ export function toTitleDto(row: MediaRow): TitleDto {
     runtime: row.runtime,
     plot: row.plot,
     poster: row.poster,
+  };
+}
+
+export function toTitleSummaryDto(row: TitleSummaryRow): TitleSummaryDto {
+  return {
+    uri: `/titles/${encodeURIComponent(row.media_id)}`,
+    title: row.title,
+    releaseYear: row.release_year,
+    poster: row.poster,
+    rating: row.rating,
   };
 }
 
