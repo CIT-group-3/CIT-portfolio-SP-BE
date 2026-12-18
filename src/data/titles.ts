@@ -31,8 +31,18 @@ export interface PaginatedTitles {
   totalItems: number;
 }
 
+const IMDB_PLATFORM_ID = 2;
+
+export interface TitleSummaryRow {
+  media_id: string;
+  title: string;
+  release_year: number | null;
+  poster: string | null;
+  rating: number | null;
+}
+
 export interface TitleSearchResult {
-  items: { media_id: string; title: string }[];
+  items: TitleSummaryRow[];
   totalItems: number;
 }
 
@@ -124,12 +134,16 @@ export async function searchTitles(
   const result = await pool.query<{
     media_id: string | null;
     title: string | null;
+    release_year: number | null;
+    poster: string | null;
+    rating: number | null;
     total_items: string;
   }>(
     `WITH matches AS MATERIALIZED (
        SELECT * FROM string_search($1, $2)
      )
-     SELECT page.media_id, page.title, total.total_items
+     SELECT page.media_id, page.title, m.release_year, m.poster,
+            r.avg_rating AS rating, total.total_items
      FROM (
        SELECT COUNT(*) AS total_items
        FROM matches
@@ -140,17 +154,23 @@ export async function searchTitles(
        ORDER BY title, media_id
        LIMIT $3 OFFSET $4
      ) AS page ON TRUE
+     LEFT JOIN media m ON m.id = page.media_id
+     LEFT JOIN media_rating r
+       ON r.media_id = page.media_id AND r.rating_platform_id = $5
      ORDER BY page.title, page.media_id`,
-    [userId, search, pageSize, offset],
+    [userId, search, pageSize, offset, IMDB_PLATFORM_ID],
   );
 
-  const items: { media_id: string; title: string }[] = [];
+  const items: TitleSummaryRow[] = [];
 
   for (const row of result.rows) {
     if (row.media_id !== null && row.title !== null) {
       items.push({
         media_id: row.media_id,
         title: row.title,
+        release_year: row.release_year,
+        poster: row.poster,
+        rating: row.rating,
       });
     }
   }
@@ -175,13 +195,17 @@ export async function searchStructuredTitles(
   const result = await pool.query<{
     movie_id: string | null;
     movie_title: string | null;
+    release_year: number | null;
+    poster: string | null;
+    rating: number | null;
     total_items: string;
   }>(
     `WITH matches AS MATERIALIZED (
        SELECT *
        FROM structured_string_search($1, $2, $3, $4, $5)
      )
-     SELECT page.movie_id, page.movie_title, total.total_items
+     SELECT page.movie_id, page.movie_title, m.release_year, m.poster,
+            r.avg_rating AS rating, total.total_items
      FROM (
        SELECT COUNT(*) AS total_items
        FROM matches
@@ -192,6 +216,9 @@ export async function searchStructuredTitles(
        ORDER BY movie_title, movie_id
        LIMIT $6 OFFSET $7
      ) AS page ON TRUE
+     LEFT JOIN media m ON m.id = page.movie_id
+     LEFT JOIN media_rating r
+       ON r.media_id = page.movie_id AND r.rating_platform_id = $8
      ORDER BY page.movie_title, page.movie_id`,
     [
       userId,
@@ -201,16 +228,20 @@ export async function searchStructuredTitles(
       personNames,
       pageSize,
       offset,
+      IMDB_PLATFORM_ID,
     ],
   );
 
-  const items: { media_id: string; title: string }[] = [];
+  const items: TitleSummaryRow[] = [];
 
   for (const row of result.rows) {
     if (row.movie_id !== null && row.movie_title !== null) {
       items.push({
         media_id: row.movie_id,
         title: row.movie_title,
+        release_year: row.release_year,
+        poster: row.poster,
+        rating: row.rating,
       });
     }
   }

@@ -14,6 +14,7 @@ import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import {
   toTitleDto,
+  toTitleSummaryDto,
   toTitlesListDto,
 } from "./dto.js";
 import { createPagination, parsePagination } from "./paging.js";
@@ -22,7 +23,7 @@ import type {
   PopularActorDto,
   SimilarTitleDto,
   TitleDetailsDto,
-  TitleSearchResultDto,
+  TitleSummaryDto,
 } from "../dto/api.js";
 
 export const titlesRouter = Router();
@@ -108,10 +109,7 @@ titlesRouter.get("/search", optionalAuth, async (req, res, next) => {
     );
 
     return res.json({
-      items: result.items.map((title): TitleSearchResultDto => ({
-        uri: `/titles/${encodeURIComponent(title.media_id)}`,
-        title: title.title,
-      })),
+      items: result.items.map(toTitleSummaryDto),
       pagination: createPagination(
         page,
         pageSize,
@@ -119,7 +117,7 @@ titlesRouter.get("/search", optionalAuth, async (req, res, next) => {
         (number) =>
           `/titles/search?q=${encodeURIComponent(search)}&page=${number}&pageSize=${pageSize}`,
       ),
-    } satisfies Page<TitleSearchResultDto>);
+    } satisfies Page<TitleSummaryDto>);
   } catch (error) {
     next(error);
   }
@@ -217,10 +215,7 @@ titlesRouter.get(
       }
 
       return res.json({
-        items: result.items.map((title): TitleSearchResultDto => ({
-          uri: `/titles/${encodeURIComponent(title.media_id)}`,
-          title: title.title,
-        })),
+        items: result.items.map(toTitleSummaryDto),
         pagination: createPagination(
           page,
           pageSize,
@@ -228,7 +223,7 @@ titlesRouter.get(
           (number) =>
             `/titles/structured-search?${filterQuery.toString()}&page=${number}&pageSize=${pageSize}`,
         ),
-      } satisfies Page<TitleSearchResultDto>);
+      } satisfies Page<TitleSummaryDto>);
     } catch (error) {
       next(error);
     }

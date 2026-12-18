@@ -80,6 +80,21 @@ export const openApiSpec = {
           scale: { type: "number", nullable: true, example: 10 },
         },
       },
+      TitleSummary: {
+        type: "object",
+        properties: {
+          uri: { type: "string", example: "/titles/tt0133093" },
+          title: { type: "string", example: "The Matrix" },
+          releaseYear: { type: "integer", nullable: true, example: 1999 },
+          poster: { type: "string", nullable: true },
+          rating: {
+            type: "number",
+            nullable: true,
+            description: "IMDb average",
+            example: 8.7,
+          },
+        },
+      },
       TitleDetails: {
         allOf: [
           { $ref: "#/components/schemas/Title" },
@@ -406,13 +421,7 @@ export const openApiSpec = {
                   properties: {
                     items: {
                       type: "array",
-                      items: {
-                        type: "object",
-                        properties: {
-                          uri: { type: "string", example: "/titles/tt0133093" },
-                          title: { type: "string", example: "The Matrix" },
-                        },
-                      },
+                      items: { $ref: "#/components/schemas/TitleSummary" },
                     },
                     pagination: {
                       $ref: "#/components/schemas/Pagination",
@@ -488,13 +497,7 @@ export const openApiSpec = {
                   properties: {
                     items: {
                       type: "array",
-                      items: {
-                        type: "object",
-                        properties: {
-                          uri: { type: "string", example: "/titles/tt0133093" },
-                          title: { type: "string", example: "The Matrix" },
-                        },
-                      },
+                      items: { $ref: "#/components/schemas/TitleSummary" },
                     },
                     pagination: {
                       $ref: "#/components/schemas/Pagination",
