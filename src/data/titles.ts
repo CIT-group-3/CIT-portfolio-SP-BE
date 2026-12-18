@@ -45,6 +45,44 @@ export async function findMediaById(id: string): Promise<MediaRow | undefined> {
   return result.rows[0];
 }
 
+export interface TitleRatingRow {
+  platform: string;
+  avg_rating: number;
+  num_votes: number;
+  scale: number | null;
+}
+
+// The title's average rating on each platform that has rated it.
+// Rows with a null average (left by the user_rating trigger when all
+// ratings are deleted) are skipped.
+export async function findTitleRatings(
+  mediaId: string,
+): Promise<TitleRatingRow[]> {
+  const result = await pool.query<TitleRatingRow>(
+    `SELECT rp.title AS platform, mr.avg_rating, mr.num_votes, rp.scale
+     FROM media_rating mr
+     JOIN rating_platform rp ON rp.id = mr.rating_platform_id
+     WHERE mr.media_id = $1 AND mr.avg_rating IS NOT NULL
+     ORDER BY rp.id`,
+    [mediaId],
+  );
+
+  return result.rows;
+}
+
+export async function findTitleGenres(mediaId: string): Promise<string[]> {
+  const result = await pool.query<{ title: string }>(
+    `SELECT g.title
+     FROM media_genre mg
+     JOIN genre g ON g.id = mg.genre_id
+     WHERE mg.media_id = $1
+     ORDER BY g.title`,
+    [mediaId],
+  );
+
+  return result.rows.map((row) => row.title);
+}
+
 export async function findTitles(
   page: number,
   pageSize: number,

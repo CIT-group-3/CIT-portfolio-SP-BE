@@ -2,6 +2,8 @@
 import { Router } from "express";
 import {
   findMediaById,
+  findTitleGenres,
+  findTitleRatings,
   findTitles,
   findSimilarMovies,
   searchTitles,
@@ -19,6 +21,7 @@ import type {
   Page,
   PopularActorDto,
   SimilarTitleDto,
+  TitleDetailsDto,
   TitleSearchResultDto,
 } from "../dto/api.js";
 
@@ -359,7 +362,21 @@ titlesRouter.get("/:id", async (req, res, next) => {
       throw new ApiError(404, "NOT_FOUND", "Title not found");
     }
 
-    return res.json(toTitleDto(media));
+    const [ratings, genres] = await Promise.all([
+      findTitleRatings(id),
+      findTitleGenres(id),
+    ]);
+
+    return res.json({
+      ...toTitleDto(media),
+      genres,
+      ratings: ratings.map((rating) => ({
+        platform: rating.platform,
+        average: rating.avg_rating,
+        votes: rating.num_votes,
+        scale: rating.scale,
+      })),
+    } satisfies TitleDetailsDto);
   } catch (error) {
     next(error);
   }
