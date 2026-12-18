@@ -8,7 +8,7 @@ import {
   findCoPlayers,
   findPersonWords,
 } from "../data/people.js";
-import { requireAuth } from "../middleware/auth.js";
+import { optionalAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { createPagination, parsePagination } from "./paging.js";
 import type {
@@ -62,8 +62,8 @@ peopleRouter.get("/", async (req, res, next) => {
 });
 
 // GET /people/search?q=Christopher&page=1&pageSize=20
-// Login is required because searches are recorded in user history.
-peopleRouter.get("/search", requireAuth, async (req, res, next) => {
+// Anyone can search; a logged-in user's searches are recorded in their history.
+peopleRouter.get("/search", optionalAuth, async (req, res, next) => {
   try {
     const searchValue = req.query.q;
 
@@ -97,7 +97,7 @@ peopleRouter.get("/search", requireAuth, async (req, res, next) => {
     const { page, pageSize } = pagination;
 
     const result = await searchPeople(
-      req.user!.userId,
+      req.user?.userId ?? null,
       search,
       page,
       pageSize,

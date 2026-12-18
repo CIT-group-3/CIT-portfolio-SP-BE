@@ -114,7 +114,7 @@ export async function findTitles(
 // Search titles and plots using the existing SP1 database function.
 // The function also records the search for the authenticated user.
 export async function searchTitles(
-  userId: number,
+  userId: number | null,
   search: string,
   page: number,
   pageSize: number,

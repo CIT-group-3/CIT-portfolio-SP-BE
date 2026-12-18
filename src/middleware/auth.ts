@@ -38,3 +38,19 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
     );
   }
 };
+
+// For routes that work for everyone but do more for a logged-in user.
+// Sets req.user when the auth cookie is valid; otherwise continues anonymously.
+export const optionalAuth: RequestHandler = (req, _res, next) => {
+  const token = req.cookies?.auth_token;
+
+  if (typeof token === "string" && token.length > 0) {
+    try {
+      req.user = { userId: verifyToken(token).userId };
+    } catch {
+      // An invalid or expired token is treated as not logged in.
+    }
+  }
+
+  next();
+};
