@@ -71,6 +71,34 @@ export const openApiSpec = {
           poster: { type: "string", nullable: true },
         },
       },
+      TitleRating: {
+        type: "object",
+        properties: {
+          platform: { type: "string", example: "Internet Movie Database" },
+          average: { type: "number", example: 9.3 },
+          votes: { type: "integer", example: 3000000 },
+          scale: { type: "number", nullable: true, example: 10 },
+        },
+      },
+      TitleDetails: {
+        allOf: [
+          { $ref: "#/components/schemas/Title" },
+          {
+            type: "object",
+            properties: {
+              genres: {
+                type: "array",
+                items: { type: "string" },
+                example: ["Drama"],
+              },
+              ratings: {
+                type: "array",
+                items: { $ref: "#/components/schemas/TitleRating" },
+              },
+            },
+          },
+        ],
+      },
       SimilarMovie: {
         type: "object",
         properties: {
@@ -640,7 +668,7 @@ export const openApiSpec = {
             description: "Title details",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/Title" },
+                schema: { $ref: "#/components/schemas/TitleDetails" },
               },
             },
           },

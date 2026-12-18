@@ -53,6 +53,20 @@ export interface TitleDto {
   poster: string | null;
 }
 
+// One platform's rating of a title, e.g. IMDb or this application's users.
+export interface TitleRatingDto {
+  platform: string;
+  average: number;
+  votes: number;
+  scale: number | null;
+}
+
+// /titles/:id
+export interface TitleDetailsDto extends TitleDto {
+  genres: string[];
+  ratings: TitleRatingDto[];
+}
+
 // Item in /titles/search and /titles/structured-search.
 export interface TitleSearchResultDto {
   uri: string;

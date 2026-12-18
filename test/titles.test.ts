@@ -23,6 +23,10 @@ describe("GET /titles/:id", () => {
       plot: "Join Bugs, Lola, Daffy, Porky and Tweety as they use their wacky vehicles to take on the looniest builds ever. Along the way, they'll learn valuable lessons and never give up because The Looney Builders always get the job done.",
       poster:
         "https://m.media-amazon.com/images/M/MV5BZmEyZTMyNmMtNjk5Mi00MGVjLWE2ZjUtYzM1MzVlMzAzOTRmXkEyXkFqcGc@._V1_SX300.jpg",
+      genres: ["Adventure", "Animation", "Comedy"],
+      ratings: [
+        { platform: "Internet Movie Database", average: 6.4, votes: 196, scale: 10 },
+      ],
     });
   });
 
