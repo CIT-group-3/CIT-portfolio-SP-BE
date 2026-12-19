@@ -93,6 +93,47 @@ export async function findTitleGenres(mediaId: string): Promise<string[]> {
   return result.rows.map((row) => row.title);
 }
 
+export interface EpisodeRow extends TitleSummaryRow {
+  season: number | null;
+  episode: number | null;
+}
+
+// The episodes of a series, in season and episode order.
+export async function findTitleEpisodes(
+  seriesId: string,
+  page: number,
+  pageSize: number,
+): Promise<{ rows: EpisodeRow[]; totalItems: number }> {
+  const offset = (page - 1) * pageSize;
+
+  const [countResult, episodesResult] = await Promise.all([
+    pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total
+       FROM episode
+       WHERE series_id = $1`,
+      [seriesId],
+    ),
+
+    pool.query<EpisodeRow>(
+      `SELECT e.media_id, m.title, m.release_year, m.poster,
+              r.avg_rating AS rating, e.season, e.episode
+       FROM episode e
+       JOIN media m ON m.id = e.media_id
+       LEFT JOIN media_rating r
+         ON r.media_id = e.media_id AND r.rating_platform_id = $2
+       WHERE e.series_id = $1
+       ORDER BY e.season NULLS LAST, e.episode NULLS LAST, e.media_id
+       LIMIT $3 OFFSET $4`,
+      [seriesId, IMDB_PLATFORM_ID, pageSize, offset],
+    ),
+  ]);
+
+  return {
+    rows: episodesResult.rows,
+    totalItems: Number(countResult.rows[0]?.total ?? 0),
+  };
+}
+
 export async function findTitles(
   page: number,
   pageSize: number,

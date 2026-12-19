@@ -95,6 +95,18 @@ export const openApiSpec = {
           },
         },
       },
+      Episode: {
+        allOf: [
+          { $ref: "#/components/schemas/TitleSummary" },
+          {
+            type: "object",
+            properties: {
+              season: { type: "integer", nullable: true, example: 1 },
+              episode: { type: "integer", nullable: true, example: 1 },
+            },
+          },
+        ],
+      },
       TitleDetails: {
         allOf: [
           { $ref: "#/components/schemas/Title" },
@@ -645,6 +657,45 @@ export const openApiSpec = {
           },
         },
       },
+    "/titles/{id}/episodes": {
+      get: {
+        tags: ["Titles"],
+        summary: "Get the episodes of a series",
+        description:
+          "Episodes in season and episode order. Empty for titles that are not series.",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "tt0903747" },
+          },
+          { name: "page", in: "query", schema: { type: "integer", example: 1 } },
+          { name: "pageSize", in: "query", schema: { type: "integer", example: 20 } },
+        ],
+        responses: {
+          "200": {
+            description: "Paginated episodes",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    items: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/Episode" },
+                    },
+                    pagination: { $ref: "#/components/schemas/Pagination" },
+                  },
+                },
+              },
+            },
+          },
+          "400": { description: "Invalid pagination parameters" },
+          "404": { description: "Title not found" },
+        },
+      },
+    },
     "/titles/{id}": {
       get: {
         tags: ["Titles"],
