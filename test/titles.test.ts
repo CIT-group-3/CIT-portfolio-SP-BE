@@ -53,6 +53,35 @@ describe("GET /titles/:id", () => {
   });
 });
 
+describe("GET /titles/:id/episodes", () => {
+  it("returns the episodes of a series in season and episode order", async () => {
+    const res = await request(app).get("/titles/tt0903747/episodes?pageSize=2");
+
+    expect(res.status).toBe(200);
+    expect(res.body.items[0]).toMatchObject({
+      uri: "/titles/tt0959621",
+      title: "Pilot",
+      season: 1,
+      episode: 1,
+    });
+    expect(res.body.pagination.pageSize).toBe(2);
+    expect(res.body.pagination.totalItems).toBeGreaterThan(2);
+  });
+
+  it("returns an empty list for a movie", async () => {
+    const res = await request(app).get("/titles/tt1375666/episodes");
+
+    expect(res.status).toBe(200);
+    expect(res.body.items).toEqual([]);
+  });
+
+  it("returns 404 for an unknown title", async () => {
+    const res = await request(app).get("/titles/tt0000000/episodes");
+
+    expect(res.status).toBe(404);
+  });
+});
+
 describe("GET /titles", () => {
   it("returns a paginated list of titles", async () => {
     const res = await request(app).get("/titles?page=1&pageSize=5");

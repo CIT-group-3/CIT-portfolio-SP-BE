@@ -77,6 +77,12 @@ export interface TitleSummaryDto {
   rating: number | null;
 }
 
+// Item in /titles/:id/episodes.
+export interface EpisodeDto extends TitleSummaryDto {
+  season: number | null;
+  episode: number | null;
+}
+
 export interface PopularActorDto {
   uri: string;
   name: string;

@@ -2,6 +2,7 @@
 import { Router } from "express";
 import {
   findMediaById,
+  findTitleEpisodes,
   findTitleGenres,
   findTitleRatings,
   findTitles,
@@ -19,6 +20,7 @@ import {
 } from "./dto.js";
 import { createPagination, parsePagination } from "./paging.js";
 import type {
+  EpisodeDto,
   Page,
   PopularActorDto,
   SimilarTitleDto,
@@ -343,6 +345,52 @@ titlesRouter.get("/similar", async (req, res, next) => {
       return next(new ApiError(404, "NOT_FOUND", "Movie not found"));
     }
 
+    next(error);
+  }
+});
+
+// GET /titles/:id/episodes?page=1&pageSize=20
+// Empty for titles that are not series.
+titlesRouter.get("/:id/episodes", async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    const pagination = parsePagination(
+      req.query.page,
+      req.query.pageSize,
+    );
+
+    if (!pagination) {
+      throw new ApiError(
+        400,
+        "VALIDATION_ERROR",
+        "Invalid pagination parameters",
+      );
+    }
+
+    const { page, pageSize } = pagination;
+
+    if (!(await findMediaById(id))) {
+      throw new ApiError(404, "NOT_FOUND", "Title not found");
+    }
+
+    const result = await findTitleEpisodes(id, page, pageSize);
+
+    return res.json({
+      items: result.rows.map((row) => ({
+        ...toTitleSummaryDto(row),
+        season: row.season,
+        episode: row.episode,
+      })),
+      pagination: createPagination(
+        page,
+        pageSize,
+        result.totalItems,
+        (number) =>
+          `/titles/${encodeURIComponent(id)}/episodes?page=${number}&pageSize=${pageSize}`,
+      ),
+    } satisfies Page<EpisodeDto>);
+  } catch (error) {
     next(error);
   }
 });
