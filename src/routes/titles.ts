@@ -10,6 +10,8 @@ import {
   searchTitles,
   searchStructuredTitles,
   findPopularActors,
+  findTopRatedMovies,
+  findFanFavoriteMovies,
 } from "../data/titles.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
@@ -67,6 +69,76 @@ titlesRouter.get("/", async (req, res, next) => {
     next(error);
   }
 });
+
+
+// GET /titles/top-rated?page=1&pageSize=6
+titlesRouter.get("/top-rated", async (req, res, next) => {
+  try {
+    const pagination = parsePagination(
+      req.query.page,
+      req.query.pageSize,
+    );
+
+    if (!pagination) {
+      throw new ApiError(
+        400,
+        "VALIDATION_ERROR",
+        "Invalid pagination parameters",
+      );
+    }
+
+    const { page, pageSize } = pagination;
+    const result = await findTopRatedMovies(page, pageSize);
+
+    return res.json({
+      items: result.items.map(toTitleSummaryDto),
+      pagination: createPagination(
+        page,
+        pageSize,
+        result.totalItems,
+        (number) =>
+          `/titles/top-rated?page=${number}&pageSize=${pageSize}`,
+      ),
+    } satisfies Page<TitleSummaryDto>);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /titles/fan-favorites?page=1&pageSize=6
+titlesRouter.get("/fan-favorites", async (req, res, next) => {
+  try {
+    const pagination = parsePagination(
+      req.query.page,
+      req.query.pageSize,
+    );
+
+    if (!pagination) {
+      throw new ApiError(
+        400,
+        "VALIDATION_ERROR",
+        "Invalid pagination parameters",
+      );
+    }
+
+    const { page, pageSize } = pagination;
+    const result = await findFanFavoriteMovies(page, pageSize);
+
+    return res.json({
+      items: result.items.map(toTitleSummaryDto),
+      pagination: createPagination(
+        page,
+        pageSize,
+        result.totalItems,
+        (number) =>
+          `/titles/fan-favorites?page=${number}&pageSize=${pageSize}`,
+      ),
+    } satisfies Page<TitleSummaryDto>);
+  } catch (error) {
+    next(error);
+  }
+});
+
 
 // GET /titles/search?q=matrix&page=1&pageSize=20
 // Anyone can search; a logged-in user's searches are recorded in their history.

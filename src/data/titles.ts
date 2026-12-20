@@ -162,6 +162,76 @@ export async function findTitles(
   };
 }
 
+// Find movies for the Home Page discovery sections.
+// Top rated movies require at least 1,000 IMDb votes.
+// Fan favourites are ordered by the number of IMDb votes.
+async function findRankedMovies(
+  page: number,
+  pageSize: number,
+  minVotes: number,
+  sortBy: "rating" | "votes",
+): Promise<TitleSearchResult> {
+  const offset = (page - 1) * pageSize;
+
+  const orderBy =
+    sortBy === "rating"
+      ? "r.avg_rating DESC, r.num_votes DESC"
+      : "r.num_votes DESC, r.avg_rating DESC";
+
+  const [countResult, moviesResult] = await Promise.all([
+    pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total
+       FROM media m
+       JOIN media_rating r
+         ON r.media_id = m.id
+        AND r.rating_platform_id = $1
+       WHERE m.media_type = 'movie'
+         AND m.is_adult = FALSE
+         AND r.avg_rating IS NOT NULL
+         AND r.num_votes >= $2`,
+      [IMDB_PLATFORM_ID, minVotes],
+    ),
+
+    pool.query<TitleSummaryRow>(
+      `SELECT m.id AS media_id,
+              m.title,
+              m.release_year,
+              m.poster,
+              r.avg_rating AS rating
+       FROM media m
+       JOIN media_rating r
+         ON r.media_id = m.id
+        AND r.rating_platform_id = $1
+       WHERE m.media_type = 'movie'
+         AND m.is_adult = FALSE
+         AND r.avg_rating IS NOT NULL
+         AND r.num_votes >= $2
+       ORDER BY ${orderBy}, m.title, m.id
+       LIMIT $3 OFFSET $4`,
+      [IMDB_PLATFORM_ID, minVotes, pageSize, offset],
+    ),
+  ]);
+
+  return {
+    items: moviesResult.rows,
+    totalItems: Number(countResult.rows[0]?.total ?? 0),
+  };
+}
+
+export function findTopRatedMovies(
+  page: number,
+  pageSize: number,
+): Promise<TitleSearchResult> {
+  return findRankedMovies(page, pageSize, 25000, "rating");
+}
+
+export function findFanFavoriteMovies(
+  page: number,
+  pageSize: number,
+): Promise<TitleSearchResult> {
+  return findRankedMovies(page, pageSize, 1, "votes");
+}
+
 // Search titles and plots using the existing SP1 database function.
 // The function also records the search for the authenticated user.
 export async function searchTitles(
