@@ -2,8 +2,12 @@ import { Router } from "express";
 import {
   addPersonBookmark,
   addTitleBookmark,
+  findPersonBookmark,
   findPersonBookmarks,
+  findTitleBookmark,
   findTitleBookmarks,
+  type PersonBookmarkRow,
+  type TitleBookmarkRow,
   removePersonBookmark,
   removeTitleBookmark,
 } from "../data/bookmarks.js";
@@ -70,6 +74,29 @@ function personBookmarkUri(personId: string): string {
   return `/users/me/bookmarks/people/${encodeURIComponent(personId)}`;
 }
 
+function toTitleBookmarkDto(bookmark: TitleBookmarkRow): TitleBookmarkDto {
+  return {
+    uri: titleBookmarkUri(bookmark.media_id),
+    title: {
+      uri: `/titles/${encodeURIComponent(bookmark.media_id)}`,
+      name: bookmark.title,
+      type: bookmark.media_type,
+    },
+    bookmarkedAt: bookmark.timestamp,
+  };
+}
+
+function toPersonBookmarkDto(bookmark: PersonBookmarkRow): PersonBookmarkDto {
+  return {
+    uri: personBookmarkUri(bookmark.person_id),
+    person: {
+      uri: `/people/${encodeURIComponent(bookmark.person_id)}`,
+      name: bookmark.name,
+    },
+    bookmarkedAt: bookmark.timestamp,
+  };
+}
+
 // GET /users/me/bookmarks/media?page=1&pageSize=20
 // Return the logged-in user's bookmarked movies and TV shows.
 bookmarksRouter.get("/media", async (req, res, next) => {
@@ -81,15 +108,7 @@ bookmarksRouter.get("/media", async (req, res, next) => {
     const result = await findTitleBookmarks(req.user!.userId, page, pageSize);
 
     return res.status(200).json({
-      items: result.rows.map((bookmark): TitleBookmarkDto => ({
-        uri: titleBookmarkUri(bookmark.media_id),
-        title: {
-          uri: `/titles/${encodeURIComponent(bookmark.media_id)}`,
-          name: bookmark.title,
-          type: bookmark.media_type,
-        },
-        bookmarkedAt: bookmark.timestamp,
-      })),
+      items: result.rows.map(toTitleBookmarkDto),
       pagination: createPagination(
         page,
         pageSize,
@@ -128,6 +147,23 @@ bookmarksRouter.post("/media", async (req, res, next) => {
   }
 });
 
+// GET /users/me/bookmarks/media/:mediaId
+// 200 if the user has bookmarked the title, 404 if not.
+bookmarksRouter.get("/media/:mediaId", async (req, res, next) => {
+  try {
+    const mediaId = checkId(req.params.mediaId, "tt", "mediaId");
+    const bookmark = await findTitleBookmark(req.user!.userId, mediaId);
+
+    if (!bookmark) {
+      throw new ApiError(404, "NOT_FOUND", "Bookmark not found");
+    }
+
+    return res.status(200).json(toTitleBookmarkDto(bookmark));
+  } catch (error) {
+    next(error);
+  }
+});
+
 // DELETE /users/me/bookmarks/media/:mediaId
 // Remove a movie or TV show from the logged-in user's bookmarks.
 bookmarksRouter.delete("/media/:mediaId", async (req, res, next) => {
@@ -152,14 +188,7 @@ bookmarksRouter.get("/people", async (req, res, next) => {
     const result = await findPersonBookmarks(req.user!.userId, page, pageSize);
 
     return res.status(200).json({
-      items: result.rows.map((bookmark): PersonBookmarkDto => ({
-        uri: personBookmarkUri(bookmark.person_id),
-        person: {
-          uri: `/people/${encodeURIComponent(bookmark.person_id)}`,
-          name: bookmark.name,
-        },
-        bookmarkedAt: bookmark.timestamp,
-      })),
+      items: result.rows.map(toPersonBookmarkDto),
       pagination: createPagination(
         page,
         pageSize,
@@ -193,6 +222,23 @@ bookmarksRouter.post("/people", async (req, res, next) => {
         uri,
         person: { uri: `/people/${encodeURIComponent(personId)}` },
       } satisfies PersonBookmarkCreatedDto);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /users/me/bookmarks/people/:personId
+// 200 if the user has bookmarked the person, 404 if not.
+bookmarksRouter.get("/people/:personId", async (req, res, next) => {
+  try {
+    const personId = checkId(req.params.personId, "nm", "personId");
+    const bookmark = await findPersonBookmark(req.user!.userId, personId);
+
+    if (!bookmark) {
+      throw new ApiError(404, "NOT_FOUND", "Bookmark not found");
+    }
+
+    return res.status(200).json(toPersonBookmarkDto(bookmark));
   } catch (error) {
     next(error);
   }

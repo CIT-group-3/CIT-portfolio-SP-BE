@@ -1134,6 +1134,31 @@ export const openApiSpec = {
       },
     },
     "/users/me/bookmarks/media/{mediaId}": {
+      get: {
+        tags: ["Bookmarks"],
+        summary: "Check if a media is bookmarked",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "mediaId",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "tt0111161" },
+          },
+        ],
+        responses: {
+          "200": {
+            description: "The bookmark",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MediaBookmark" },
+              },
+            },
+          },
+          "401": { description: "Authentication required or invalid token" },
+          "404": { description: "Not bookmarked" },
+        },
+      },
       delete: {
         tags: ["Bookmarks"],
         summary: "Remove a media bookmark",
@@ -1227,6 +1252,31 @@ export const openApiSpec = {
       },
     },
     "/users/me/bookmarks/people/{personId}": {
+      get: {
+        tags: ["Bookmarks"],
+        summary: "Check if a person is bookmarked",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "personId",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "nm0000138" },
+          },
+        ],
+        responses: {
+          "200": {
+            description: "The bookmark",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/PersonBookmark" },
+              },
+            },
+          },
+          "401": { description: "Authentication required or invalid token" },
+          "404": { description: "Not bookmarked" },
+        },
+      },
       delete: {
         tags: ["Bookmarks"],
         summary: "Remove a person bookmark",

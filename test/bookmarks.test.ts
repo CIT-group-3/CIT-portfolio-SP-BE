@@ -87,6 +87,13 @@ describe("Bookmarks API", () => {
     expect(response.body.pagination).toMatchObject({ page: 1, pageSize: 20 });
   });
 
+  it("finds a single media bookmark", async () => {
+    await request(app)
+      .get(`/users/me/bookmarks/media/${mediaId}`)
+      .set("Cookie", authCookie)
+      .expect(200);
+  });
+
   it("rejects invalid bookmark pagination parameters", async () => {
     const response = await request(app)
       .get("/users/me/bookmarks/media?page=0")
@@ -132,6 +139,11 @@ describe("Bookmarks API", () => {
         expect.objectContaining({ uri: `/users/me/bookmarks/media/${mediaId}` }),
       ]),
     );
+
+    await request(app)
+      .get(`/users/me/bookmarks/media/${mediaId}`)
+      .set("Cookie", authCookie)
+      .expect(404);
   });
 
   it("adds and lists a person bookmark", async () => {
@@ -151,6 +163,13 @@ describe("Bookmarks API", () => {
         expect.objectContaining({ uri: `/users/me/bookmarks/people/${personId}` }),
       ]),
     );
+  });
+
+  it("finds a single person bookmark", async () => {
+    await request(app)
+      .get(`/users/me/bookmarks/people/${personId}`)
+      .set("Cookie", authCookie)
+      .expect(200);
   });
 
   it("rejects a media ID when adding a person bookmark", async () => {
